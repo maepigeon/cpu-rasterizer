@@ -29,7 +29,7 @@ namespace rasterizer {
         glm::vec3 moveForwardVectorXZ = glm::vec3(forward.x, 0.f, forward.z);
         glm::vec3 moveSideVectorXZ = glm::vec3(right.x, 0.f, right.z);
         
-        glm::vec3 moveDir; if (abs(forwardInput) > 1e-5 || abs(rightInput) > 1e-5 ) {
+        glm::vec3 moveDir(0.f); if (abs(forwardInput) > 1e-5 || abs(rightInput) > 1e-5 ) {
             moveDir += glm::normalize(moveForwardVectorXZ * forwardInput + moveSideVectorXZ * rightInput);
         } moveDir += globalUpDirectionY * upInput;
         
