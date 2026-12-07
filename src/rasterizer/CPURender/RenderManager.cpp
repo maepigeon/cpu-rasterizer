@@ -1,5 +1,4 @@
 #include <rasterizer/CPURender/RenderManager.hpp>
-#include <rasterizer/CPURender/RasterizerGeometry.hpp>
 #include <rasterizer/Mesh.hpp>
 #include <rasterizer/CPURender/SutherlandHodgmanClipping.hpp>
 #include <rasterizer/Constants.hpp>
@@ -21,6 +20,10 @@ namespace rasterizer {
         float acx = c.x - a.x;
         float acy = c.y - a.y;
         return abx * acy - aby * acx;
+    }
+
+    void RenderManager::setShadeMode(TriColorShadeMode shadeMode) {
+        this->shadeMode = shadeMode;
     }
 
     // Interpolate UV coordinates at point p inside triangle v0,v1,v2 with vertex UVs uv0, uv1, uv2
@@ -76,6 +79,9 @@ namespace rasterizer {
         // Vertex shader
         int meshIndex = 0;
         for (Mesh& mesh : meshes) {
+            vp.extraFloatCount = mesh.extraFloatCount;
+
+
             mesh.buildWeldMap(mesh.calculateTolerance());
             mesh.calculateSmoothNormalsFromWelded();
 
@@ -140,7 +146,7 @@ namespace rasterizer {
             }
             meshIndex++;
         }
-        cpuRasterizer.update();
+        cpuRasterizer.update(this->shadeMode);
     }
     void model2stdout(std::vector<Mesh> meshes) {
         for (Mesh mesh : meshes) {

@@ -5,7 +5,7 @@
 #include <rasterizer/CPURender/RasterizerGeometry.hpp>
 #include <rasterizer/CPURender/VertexProcessor.hpp>
 #include <rasterizer/Constants.hpp>
-#include <rasterizer/Model.cpp>
+#include <rasterizer/Model.hpp>
 
 namespace rasterizer {
     Rasterizer::Rasterizer() {}
@@ -40,12 +40,11 @@ namespace rasterizer {
         SDL_DestroySurface(surface);
         SDL_DestroyTexture(outputTexture);
     }
-    void Rasterizer::update(GeometryReference* geometryBuffer) {
+    void Rasterizer::update(GeometryReference* geometryBuffer, TriColorShadeMode shadeMode) {
         //std::cout << "uvTexture is " << (uvTexture == nullptr ? "NULL" : "set") << ", rendering " << numTriangles << " tris" << std::endl;
         lineABPoints.clear();
         SDL_RenderClear(sdlRenderer);
         Color colorRed = {255, 0, 0, 255};
-        Color colorBlue = {0, 0, 255, 255};
         //Clear the renderer
         setSurfaceColor(surface, width, height, color);
         //Render Lines
@@ -63,7 +62,7 @@ namespace rasterizer {
         }
         // Render all triangles directly to pixel buffer
         for (int i = 0; i < numTriangles; i++) {
-            renderTriangle(pixelBuffer, depthBuffer.data(), geometryBuffer, i, width, height, triangles[i], uvTexture);
+            renderTriangle(pixelBuffer, depthBuffer.data(), geometryBuffer, shadeMode, i, width, height, triangles[i], uvTexture);
         }
         bool renderDepthBuffer = false;
         if (renderDepthBuffer) {
@@ -78,12 +77,12 @@ namespace rasterizer {
         SDL_RenderTexture(sdlRenderer, outputTexture, NULL, NULL);
         SDL_RenderPresent(sdlRenderer);
     } 
-    void Rasterizer::update() {
+    void Rasterizer::update(TriColorShadeMode shadeMode) { // clear buffers
         GeometryReference empty{};
         empty.triangleIndex = -1;
         std::fill(geometryBuffer.begin(), geometryBuffer.end(), empty);
         std::fill(depthBuffer.begin(), depthBuffer.end(), 1.f); // Clear buffers
-        update(geometryBuffer.data());
+        update(geometryBuffer.data(), shadeMode);
     }
 
 
@@ -282,7 +281,7 @@ namespace rasterizer {
 
     // A is left-part of base, B is right-part of base, C is the third point
     // The UV mappings for these triangle vertices onto texture are provided as uvA-C.
-    void renderTriangle(uint32_t* pixelBuffer, float* depthBuffer, GeometryReference* geometryBuffer, int triangleIndex, int width, int height, ShadedTriangle& tri, Texture* texture) {
+    void renderTriangle(uint32_t* pixelBuffer, float* depthBuffer, GeometryReference* geometryBuffer, TriColorShadeMode shadeMode, int triangleIndex, int width, int height, ShadedTriangle& tri, Texture* texture) {
         int maxY = std::max(std::max(tri.v0.y, tri.v1.y), tri.v2.y);
         int minY = std::min(std::min(tri.v0.y, tri.v1.y), tri.v2.y);
         if (maxY < minY) {
@@ -315,6 +314,7 @@ namespace rasterizer {
                 // Bounds check
                 if (x < 0 || x >= width) continue;
         
+                // calculate depth
                 glm::vec2 X = {x, screenY};
                 float _2A_xbc = std::abs(wedge2((X - tri.v1), (X - tri.v2)));
                 float _2A_xca = std::abs(wedge2((X - tri.v2), (X - tri.v0)));
@@ -341,13 +341,36 @@ namespace rasterizer {
                 lightDirection = glm::normalize(lightDirection);
                 float intensity  = glm::max(0.4f, glm::dot(normal, glm::normalize(lightDirection)));
                 Color color;
-                if (texture == nullptr) { // If no texture provided, use barycentric coordinates as color for debugging
-                    color = {(uint8_t)(intensity * alpha * 255), (uint8_t)(intensity * beta * 255), (uint8_t)(intensity * gamma * 255), 255};
-                } else {
-                    // Interpolate UV
-                    glm::vec2 uv = VertexProcessor::getUV(interpolatedPayload);
-                    Color texColor = sampleTexture(texture, uv);
-                    color = { (uint8_t)(texColor.channels.r * intensity), (uint8_t)(texColor.channels.g * intensity), (uint8_t)(texColor.channels.b * intensity), 255 };
+                switch (shadeMode) {
+                    case NONE: {
+                        // Don't shade the triangle (example case: rendering depth buffer)
+                        break;
+                    }
+                    case TEXTURE: {
+                        if (texture == nullptr) { 
+                           std::cerr << "Warning: Texture not provided, but texture coloring mode selected\n";
+                        }
+                        // Interpolate UV
+                        glm::vec2 uv = VertexProcessor::getUV(interpolatedPayload);
+                        Color texColor = sampleTexture(texture, uv);
+                        color = { (uint8_t)(texColor.channels.r * intensity), (uint8_t)(texColor.channels.g * intensity), (uint8_t)(texColor.channels.b * intensity), 255 };
+                        break;
+                    }
+                    case RGB: {
+                        if (texture != nullptr) { 
+                           std::cerr << "Warning: Texture provided, but RGB coloring mode selected\n";
+                        }
+                        color = {(uint8_t)(intensity * alpha * 255), (uint8_t)(intensity * beta * 255), (uint8_t)(intensity * gamma * 255), 255};
+                        break;
+                    }
+                    case Vertex: {
+                        // {tri.a0.data[tri.a0.EXTRA], tri.a0.data[tri.a0.EXTRA + 1], tri.a0.data[tri.a0.EXTRA + 2]} stores the color of the vertex
+                        float r = interpolatedPayload.data[VertexData::EXTRA] * intensity;
+                        float g = interpolatedPayload.data[VertexData::EXTRA + 1] * intensity;
+                        float b = interpolatedPayload.data[VertexData::EXTRA + 2] * intensity;
+                        color = { (uint8_t)r, (uint8_t)g, (uint8_t)b, 255 };
+                        break;
+                    }
                 }
 
                 depthBuffer[pixelIndex] = depth;

@@ -15,7 +15,7 @@ namespace rasterizer {
         vpo.vertexData.data[VertexData::NORMAL + 2] = vertex.normal.z;
         vpo.vertexData.data[VertexData::UV] = vertex.texcoord.x;
         vpo.vertexData.data[VertexData::UV + 1] = vertex.texcoord.y;
-        for (int i = 0; i < extraFloatCount; i++) {
+        for (int i = 0; i < extraFloatCount && i < vertex.extraDataFloats.size(); i++) {
             vpo.vertexData.data[VertexData::EXTRA + i] = vertex.extraDataFloats[i];
         }
         return vpo;

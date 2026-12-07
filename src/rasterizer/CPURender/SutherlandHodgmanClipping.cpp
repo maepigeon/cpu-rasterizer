@@ -109,7 +109,7 @@ namespace rasterizer {
     // x and y are a non-normalized screen-space position
     // 
     // and w is the distance of the vertex from the position. -z_view. It is used for perspective scaling and clipping against the view frustrum
-    // Normalized device coordinates are later constructed from the clip-space coordinated divided by this (the perspective divide)
+    // Normalized device coordinates are later constructed from the clip-space coordinates divided by this (the perspective divide)
     // NDC = (x_c / w_c, y_c / w_c, z_c / w_c)
     // Note: at this point, perspective transformation has already been applied
     // Clipping happens in a normalized box such that -w <= x AND y <= w and 0 <= z <= w. This is the last "space" before conversion to ndc (which )

@@ -21,6 +21,24 @@ namespace rasterizer {
         std::uint32_t bits;
     } Color;
 
+    // Scales the R,G,B components of the color specified
+    inline Color scaleColor(Color c, float scale) {
+        return {uint8_t(round((float)c.channels.r * scale)), uint8_t(round((float)c.channels.g * scale)), uint8_t(round((float)c.channels.b * scale)), c.channels.a};
+    }
+
+    inline Color addColors(Color a, Color b) {
+        Color c = {(uint8_t)(a.channels.r + b.channels.r), (uint8_t)(a.channels.g + b.channels.g), (uint8_t)(a.channels.b + b.channels.b), uint8_t(round((a.channels.a + b.channels.a) / 2.))};
+        return c;
+    }
+
+    enum TriColorShadeMode {
+        NONE, // for example depth buffer
+        TEXTURE,
+        RGB,
+        Vertex
+    };
+
+ 
     // Stores extra data to be used in rasterization
     struct VertexData {
         static const int MAX_SIZE = 8;

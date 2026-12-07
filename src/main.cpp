@@ -125,6 +125,10 @@ int main(int argc, char* argv[]) {
             }
             camera.processSDLInputEvent(&e);
         }
+        renderer.setShadeMode(rasterizer::RGB);
+        if (modelsManager.getModel(modelIdx).nTextures() > 0) {
+             renderer.setShadeMode(rasterizer::TEXTURE);
+        }
 
         camera.update(deltaTime);
         if (scaledTarget) {

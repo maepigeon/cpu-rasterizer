@@ -8,6 +8,8 @@
 #include <rasterizer/Mesh.hpp>
 #include <rasterizer/IOEngine/Camera.hpp>
 #include <rasterizer/ModelsManager.hpp>
+#include <rasterizer/CPURender/RasterizerGeometry.hpp>
+
 
 
 namespace rasterizer {
@@ -17,10 +19,12 @@ namespace rasterizer {
     public:
         Rasterizer* getRasterizer() { return &cpuRasterizer; }
         RenderManager(SDL_Renderer* renderer, SDL_Window* window, Color color, int width, int height);
-        void renderModel(ModelIndex modelIdx, ModelsManager& modelsManager, Camera* camera, double aspect);
+        void setShadeMode(TriColorShadeMode shadeMode);
+        void renderModel(ModelIndex modelIdx,  ModelsManager& modelsManager, Camera* camera, double aspect);
         void destroy();
     private:
         Rasterizer cpuRasterizer;
+        TriColorShadeMode shadeMode;
     };
 }
 #endif

@@ -42,7 +42,6 @@ set(TINYGLTF_HEADER_ONLY ON CACHE INTERNAL "" FORCE)
 set(TINYGLTF_INSTALL OFF CACHE INTERNAL "" FORCE)
 
 
-# sources variable contains a link to all cpp files to compile
 set(RASTERIZER_SOURCES
     src/rasterizer/IOEngine/Camera.cpp
     src/rasterizer/IOEngine/InputGeometryQueries.cpp

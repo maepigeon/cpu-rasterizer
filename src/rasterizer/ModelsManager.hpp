@@ -8,6 +8,8 @@
 #include <glm/glm.hpp> 
 #include <map>
 #include <glm/glm.hpp>
+#include <rasterizer/CPURender/RasterizerGeometry.hpp>
+
 
 namespace rasterizer {
     using ModelIndex = uint32_t; // a model is given an integer value that is used to map to the model
@@ -16,6 +18,7 @@ namespace rasterizer {
             ModelIndex createNewModel();
             void addMeshToModel(Mesh mesh, ModelIndex idx);
             ModelIndex addModelToScene(Model model); 
+            void setVertexColorBuffer(std::vector<Color> colors,  ModelIndex modelID, int meshIndex);
             void deleteModelFromScene(ModelIndex idx);
             int getMeshCountFromModel(ModelIndex idx);
             Model& getModel(ModelIndex idx);

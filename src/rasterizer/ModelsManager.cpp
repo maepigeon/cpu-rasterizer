@@ -19,6 +19,24 @@ namespace rasterizer {
         curModelIndex++;
         return curModelIndex - 1;
     }
+    void ModelsManager::setVertexColorBuffer(std::vector<Color> colors,  ModelIndex modelID, int meshIndex) {
+        // Note: the input to this is assumed to be WELDED vertices WELDED via mesh.buildWeldMap. Need to GO BACK to unwelded
+
+
+        Mesh& mesh = models[modelID].getMeshes()[meshIndex];
+        if (colors.size() != mesh.vertexCount()) {
+            std::cout << "Color Buffer size is not equal to mesh vertex count!\n";
+            return;
+        }
+        for (int i = 0; i < colors.size(); i++) {
+            mesh.vertices[i].extraDataFloats.resize(3);
+            mesh.vertices[i].extraDataFloats[0] = colors[i].channels.r;
+            mesh.vertices[i].extraDataFloats[1] = colors[i].channels.g;
+            mesh.vertices[i].extraDataFloats[2] = colors[i].channels.b;
+        }
+        mesh.extraFloatCount = 3;
+    }
+
     void ModelsManager::deleteModelFromScene(ModelIndex idx) {
         models.erase(idx);
     }

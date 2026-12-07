@@ -12,13 +12,16 @@ struct TriSource {
     int meshIndex;  // which mesh in model->getMeshes()
     int triIndex;   // which triangle in that mesh (indices[triIndex*3 .. +2])
 };
+
 struct GeometryReference {
     int triangleIndex;
     float alpha, beta, gama; //barycentric coordinates of sample
     VertexData interpolatedTriangleData;
 };
+
+
 void bresenhamLine(std::vector<glm::ivec2>& points, int x0, int y0, int x1, int y1);
-void renderTriangle(uint32_t* pixelBuffer, float* depthBuffer, GeometryReference* geometryBuffer, int triangleIndex, int width, int height, ShadedTriangle& tri, Texture* uvtexture);
+void renderTriangle(uint32_t* pixelBuffer, float* depthBuffer, GeometryReference* geometryBuffer, TriColorShadeMode shadeMode, int triangleIndex, int width, int height, ShadedTriangle& tri, Texture* uvtexture);
 class Rasterizer {
 private:
     Texture* uvTexture = nullptr;
@@ -27,6 +30,7 @@ private:
 
     std::vector<float> depthBuffer;
     std::vector<GeometryReference> geometryBuffer;
+
     std::vector<TriSource> triSources;
 
     SDL_Surface* surface;
@@ -58,8 +62,8 @@ public:
     Rasterizer();
     void initGeometryTest();
     void destroy();
-    void update(GeometryReference* geometryBuffer);
-    void update();
+    void update(GeometryReference* geometryBuffer, TriColorShadeMode shadeMode);
+    void update(TriColorShadeMode shadeMode);
     void renderQueueInsert(ShadedTriangle tri, TriSource src);
 
     void clearRenderQueue();
