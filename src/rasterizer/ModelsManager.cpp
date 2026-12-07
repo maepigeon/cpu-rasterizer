@@ -20,9 +20,6 @@ namespace rasterizer {
         return curModelIndex - 1;
     }
     void ModelsManager::setVertexColorBuffer(std::vector<Color> colors,  ModelIndex modelID, int meshIndex) {
-        // Note: the input to this is assumed to be WELDED vertices WELDED via mesh.buildWeldMap. Need to GO BACK to unwelded
-
-
         Mesh& mesh = models[modelID].getMeshes()[meshIndex];
         if (colors.size() != mesh.vertexCount()) {
             std::cout << "Color Buffer size is not equal to mesh vertex count!\n";
